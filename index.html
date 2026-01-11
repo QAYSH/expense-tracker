@@ -198,4 +198,108 @@
                         </div>
                     </div>
                     
-                  
+                    <!-- Date Picker -->
+                    <div>
+                        <label for="date" class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i data-feather="calendar" class="text-gray-400"></i>
+                            </div>
+                            <input type="date" 
+                                   id="date" 
+                                   name="date" 
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                   required>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description (Optional)</label>
+                        <textarea id="description" 
+                                  name="description" 
+                                  rows="3" 
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                  placeholder="Add a note about this transaction..."></textarea>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="flex space-x-4">
+                        <button type="submit" 
+                                class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center">
+                            <i data-feather="check-circle" class="mr-2"></i>
+                            Add Transaction
+                        </button>
+                        <button type="button" 
+                                id="clear-form" 
+                                class="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200">
+                            Clear
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Form Error Message -->
+                <div id="form-error" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg hidden">
+                    <div class="flex items-center">
+                        <i data-feather="alert-circle" class="text-red-500 mr-2"></i>
+                        <p class="text-red-700" id="error-message"></p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Analytics Section -->
+            <section id="analytics" class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Spending Analytics</h2>
+                    <button id="export-csv" class="px-4 py-2 bg-secondary-100 text-secondary-700 rounded-lg hover:bg-secondary-200 transition flex items-center">
+                        <i data-feather="download" class="mr-2"></i>
+                        Export CSV
+                    </button>
+                </div>
+                
+                <!-- Monthly Summary -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Monthly Summary</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Total Income</span>
+                            <span class="font-semibold text-green-600" id="monthly-income">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Total Expenses</span>
+                            <span class="font-semibold text-red-600" id="monthly-expenses">$0.00</span>
+                        </div>
+                        <div class="border-t pt-3 flex justify-between items-center">
+                            <span class="text-gray-800 font-medium">Net Balance</span>
+                            <span class="font-bold text-primary-600" id="monthly-balance">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Expense Distribution Chart -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Expense Distribution</h3>
+                    <div class="h-64">
+                        <canvas id="expense-chart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-3 text-center">Visual breakdown of your expenses by category</p>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Transaction List Section -->
+        <section id="transaction-list" class="bg-white rounded-2xl shadow-lg p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4 md:mb-0">Transaction History</h2>
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-4">
+                    <!-- Type Filter -->
+                    <select id="filter-type" class="px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                        <option value="all">All Types</option>
+                        <option value="income">Income Only</option>
+                        <option value="expense">Expenses Only</option>
+                    </select>
+                    
+                    <!-- Category Filter -->
+   
