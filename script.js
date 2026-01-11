@@ -300,3 +300,239 @@ class ExpenseTracker {
         const maxValue = Math.max(Math.abs(income), Math.abs(expenses), Math.abs(balance)) || 1;
         const balancePercent = Math.min(Math.abs(balance) / maxValue * 100, 100);
         
+        this.balanceBar.style.width = `${balancePercent}%`;
+        
+        if (balance >= 0) {
+            this.balanceBar.className = 'bg-green-500 h-2.5 rounded-full';
+            this.balanceStatus.textContent = 'Positive Balance';
+            this.currentBalanceEl.classList.remove('text-red-600');
+            this.currentBalanceEl.classList.add('text-green-600');
+        } else {
+            this.balanceBar.className = 'bg-red-500 h-2.5 rounded-full';
+            this.balanceStatus.textContent = 'Negative Balance';
+            this.currentBalanceEl.classList.remove('text-green-600');
+            this.currentBalanceEl.classList.add('text-red-600');
+        }
+        
+        // Update monthly summary
+        const currentMonth = new Date().getMonth();
+        const currentYear = new Date().getFullYear();
+        
+        const monthlyIncome = this.transactions
+            .filter(t => t.type === 'income' && 
+                   new Date(t.date).getMonth() === currentMonth &&
+                   new Date(t.date).getFullYear() === currentYear)
+            .reduce((sum, t) => sum + t.amount, 0);
+        
+        const monthlyExpenses = this.transactions
+            .filter(t => t.type === 'expense' && 
+                   new Date(t.date).getMonth() === currentMonth &&
+                   new Date(t.date).getFullYear() === currentYear)
+            .reduce((sum, t) => sum + t.amount, 0);
+        
+        const monthlyBalance = monthlyIncome - monthlyExpenses;
+        
+        this.monthlyIncomeEl.textContent = `$${monthlyIncome.toFixed(2)}`;
+        this.monthlyExpensesEl.textContent = `$${monthlyExpenses.toFixed(2)}`;
+        this.monthlyBalanceEl.textContent = `$${monthlyBalance.toFixed(2)}`;
+    }
+    
+    updateTransactionCount(transactions) {
+        this.transactionCountEl.textContent = transactions.length;
+    }
+    
+    initializeChart() {
+        const ctx = document.getElementById('expense-chart').getContext('2d');
+        this.chart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    backgroundColor: [
+                        '#fbbf24', // Yellow - Food
+                        '#60a5fa', // Blue - Transport
+                        '#a78bfa', // Purple - Rent
+                        '#818cf8', // Indigo - Utilities
+                        '#f472b6', // Pink - Shopping
+                        '#fb923c', // Orange - Entertainment
+                        '#2dd4bf', // Teal - Health
+                        '#22d3ee', // Cyan - Education
+                        '#9ca3af'  // Gray - Other
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    updateChart(transactions) {
+        // Get expense transactions only
+        const expenses = transactions.filter(t => t.type === 'expense');
+        
+        // Group by category
+        const categories = {
+            food: 0,
+            transport: 0,
+            rent: 0,
+            utilities: 0,
+            shopping: 0,
+            entertainment: 0,
+            health: 0,
+            education: 0,
+            other: 0
+        };
+        
+        expenses.forEach(t => {
+            categories[t.category] += t.amount;
+        });
+        
+        // Update chart
+        this.chart.data.labels = [];
+        this.chart.data.datasets[0].data = [];
+        
+        for (const [category, amount] of Object.entries(categories)) {
+            if (amount > 0) {
+                const categoryNames = {
+                    food: 'Food',
+                    transport: 'Transport',
+                    rent: 'Rent',
+                    utilities: 'Utilities',
+                    shopping: 'Shopping',
+                    entertainment: 'Entertainment',
+                    health: 'Health',
+                    education: 'Education',
+                    other: 'Other'
+                };
+                
+                this.chart.data.labels.push(categoryNames[category]);
+                this.chart.data.datasets[0].data.push(amount);
+            }
+        }
+        
+        this.chart.update();
+    }
+    
+    deleteTransaction(id) {
+        if (confirm('Are you sure you want to delete this transaction?')) {
+            this.transactions = this.transactions.filter(t => t.id !== id);
+            this.saveTransactions();
+            this.updateAll();
+            this.showMessage('Transaction deleted successfully!', 'success');
+        }
+    }
+    
+    deleteAllTransactions() {
+        if (this.transactions.length === 0) {
+            this.showMessage('No transactions to delete!', 'error');
+            return;
+        }
+        
+        if (confirm('Are you sure you want to delete ALL transactions? This action cannot be undone.')) {
+            this.transactions = [];
+            this.saveTransactions();
+            this.updateAll();
+            this.showMessage('All transactions deleted successfully!', 'success');
+        }
+    }
+    
+    exportCSV() {
+        if (this.transactions.length === 0) {
+            this.showMessage('No transactions to export!', 'error');
+            return;
+        }
+        
+        // Prepare CSV content
+        const headers = ['Type', 'Amount', 'Category', 'Date', 'Description'];
+        const csvContent = [
+            headers.join(','),
+            ...this.transactions.map(t => [
+                t.type,
+                t.amount,
+                t.category,
+                t.date,
+                `"${t.description.replace(/"/g, '""')}"`
+            ].join(','))
+        ].join('\n');
+        
+        // Create download link
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `expense-tracker-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        this.showMessage('CSV exported successfully!', 'success');
+    }
+    
+    showMessage(message, type = 'info') {
+        // Create message element
+        const messageEl = document.createElement('div');
+        messageEl.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 fade-in ${
+            type === 'success' 
+                ? 'bg-green-50 border border-green-200 text-green-700'
+                : 'bg-red-50 border border-red-200 text-red-700'
+        }`;
+        messageEl.innerHTML = `
+            <div class="flex items-center">
+                <i data-feather="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="mr-2"></i>
+                <span>${message}</span>
+            </div>
+        `;
+        
+        document.body.appendChild(messageEl);
+        feather.replace();
+        
+        // Remove message after 3 seconds
+        setTimeout(() => {
+            messageEl.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+            setTimeout(() => {
+                if (messageEl.parentNode) {
+                    messageEl.parentNode.removeChild(messageEl);
+                }
+            }, 300);
+        }, 3000);
+    }
+    
+    saveTransactions() {
+        localStorage.setItem('pennypincher-transactions', JSON.stringify(this.transactions));
+    }
+    
+    loadTransactions() {
+        const data = localStorage.getItem('pennypincher-transactions');
+        return data ? JSON.parse(data) : [];
+    }
+}
+
+// Initialize the application when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    window.expenseTracker = new ExpenseTracker();
+    
+    // Update Feather Icons whenever new ones are added
+    const observer = new MutationObserver(() => {
+        feather.replace();
+    });
+    
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+});
