@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PennyPincher Pro - Expense Tracker</title>
+    <link rel="icon" type="image/x-icon" href="https://static.photos/finance/200x200/101">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            300: '#f0abfc',
+                            400: '#e879f9',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                            800: '#86198f',
+                            900: '#701a75',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Feather Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation Component -->
+    <custom-navbar></custom-navbar>
+    
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 text-gray-900">Expense Dashboard</h1>
+            <p class="text-gray-600 mb-8">Track your spending, save more money! 💸</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Income Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-700">Total Income</h3>
+                            <p class="text-sm text-gray-500">This month</p>
+                        </div>
+                        <div class="p-3 bg-green-100 rounded-full">
+                            <i data-feather="trending-up" class="text-green-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-green-600" id="total-income">$0.00</p>
+                    <div class="mt-4 flex items-center text-sm text-green-600">
+                        <i data-feather="arrow-up" class="mr-1"></i>
+                        <span>All your incoming money</span>
+                    </div>
+                </div>
+                
+                <!-- Expenses Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-700">Total Expenses</h3>
+                            <p class="text-sm text-gray-500">This month</p>
+                        </div>
+                        <div class="p-3 bg-red-100 rounded-full">
+                            <i data-feather="trending-down" class="text-red-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-red-600" id="total-expenses">$0.00</p>
+                    <div class="mt-4 flex items-center text-sm text-red-600">
+                        <i data-feather="arrow-down" class="mr-1"></i>
